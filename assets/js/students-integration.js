@@ -291,7 +291,7 @@ async function context(user) {
     institutionName: shared.institutionName
   };
 }
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
  const nav=e.target.closest('#mainNav [data-page="students"]');if(nav){e.preventDefault();e.stopImmediatePropagation();navActive();term="";filter="semua";load();return;}
  if(e.target.closest("[data-db-add]")){e.preventDefault();e.stopImmediatePropagation();openForm();return;}
  
@@ -319,7 +319,34 @@ if (pay) {
 
   return;
 }
+ const statusBtn=e.target.closest("[data-db-status]");
+ if(statusBtn){
+  e.preventDefault();
+  e.stopImmediatePropagation();
 
+  if(!admin()) return toast("Hanya Admin yang dapat mengubah status santri.","error");
+
+  const id=statusBtn.dataset.dbStudent;
+  const next=statusBtn.dataset.dbStatus;
+  const action=next==="nonaktif"?"menonaktifkan":"mengaktifkan kembali";
+
+  if(!confirm(`Yakin ingin ${action} santri ini?`)) return;
+
+  const {error}=await db.from("students")
+    .update({status:next})
+    .eq("id",id)
+    .eq("institution_id",ctx.institutionId);
+
+  if(error){
+   toast(error.message||"Status santri gagal diubah.","error");
+   return;
+  }
+
+  $("#spsV1StudentSheet")?.remove();
+  toast(next==="nonaktif"?"Santri berhasil dinonaktifkan.":"Santri berhasil diaktifkan kembali.");
+  await load();
+  return;
+ }
  const d=e.target.closest("[data-db-detail]");if(d){e.preventDefault();e.stopImmediatePropagation();detail(d.dataset.dbDetail);return;}
  const ed=e.target.closest("[data-db-edit]");if(ed){e.preventDefault();e.stopImmediatePropagation();const s=rows.find(x=>x.id===ed.dataset.dbEdit);$("#dbsSheet")?.remove();openForm(s);return;}
  if(e.target.closest("[data-db-close]")){e.preventDefault();e.stopImmediatePropagation();closeForm();return;}
