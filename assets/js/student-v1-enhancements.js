@@ -182,7 +182,12 @@
             ["Status", student.status]
           ].map(([label, value]) => `<div><small>${esc(label)}</small><b>${esc(value || "—")}</b></div>`).join("")}
         </div>
-        ${context?.role === "admin" ? `<div style="display:flex;justify-content:flex-end;margin-top:14px;"><button class="btn btn-primary" type="button" data-db-edit="${esc(student.id)}">Ubah data santri</button></div>` : ""}
+        ${context?.role === "admin" ? `
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;">
+    <button class="btn btn-primary" type="button" data-db-edit="${esc(student.id)}">
+      Ubah data santri
+    </button>
+        ${student.status === "aktif" ? `<button class="btn btn-outline" type="button"data-db-status="nonaktif" data-db-student="${esc(student.id)}">Nonaktifkan santri</button>` : student.status === "nonaktif" ? `<button class="btn btn-outline" type="button"data-db-status="aktif" data-db-student="${esc(student.id)}">Aktifkan kembali</button> ` : ""}</div>` : ""}
         ${student.notes ? `<div class="sps-v1-notes"><b>Catatan</b><p>${esc(student.notes)}</p></div>` : ""}
 
         <section class="sps-v1-qr-section">
