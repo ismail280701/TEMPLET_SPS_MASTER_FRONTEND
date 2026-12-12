@@ -182,7 +182,7 @@
             ["Status", student.status]
           ].map(([label, value]) => `<div><small>${esc(label)}</small><b>${esc(value || "—")}</b></div>`).join("")}
         </div>
-
+        ${context?.role === "admin" ? `<div style="display:flex;justify-content:flex-end;margin-top:14px;"><button class="btn btn-primary" type="button" data-db-edit="${esc(student.id)}">Ubah data santri</button></div>` : ""}
         ${student.notes ? `<div class="sps-v1-notes"><b>Catatan</b><p>${esc(student.notes)}</p></div>` : ""}
 
         <section class="sps-v1-qr-section">
@@ -332,7 +332,10 @@
       }
       return;
     }
-
+    if (event.target.closest("[data-db-edit]")) {
+      closeStudentSheet();
+      return;
+    }
     if (event.target.closest("[data-sps-v1-close]")) {
       closeStudentSheet();
       return;
